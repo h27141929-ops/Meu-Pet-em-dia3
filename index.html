@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartão Pet Saúde</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background:#f4f7f6;
+}
+
+header {
+    background:#4CAF50;
+    color:white;
+    text-align:center;
+    padding:15px;
+    font-size:20px;
+}
+
+.container {
+    padding:15px;
+}
+
+.card {
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:10px;
+}
+
+input, textarea, button {
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button {
+    background:#4CAF50;
+    color:white;
+    border:none;
+    font-weight:bold;
+}
+
+nav {
+    position:fixed;
+    bottom:0;
+    width:100%;
+    display:flex;
+    background:white;
+}
+
+nav button {
+    flex:1;
+    padding:10px;
+    border:none;
+    background:#eee;
+}
+
+.hidden {
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>🐾 Cartão Pet Saúde</header>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home">
+<div class="card" id="resumo"></div>
+<div class="card" id="alertas"></div>
+</div>
+
+<!-- PET -->
+<div id="pet" class="hidden">
+<div class="card">
+<input id="nome" placeholder="Nome do pet">
+<input id="tipo" placeholder="Tipo">
+<input id="raca" placeholder="Raça">
+<button onclick="salvarPet()">Salvar</button>
+</div>
+</div>
+
+<!-- VACINAS -->
+<div id="vacinas" class="hidden">
+<div class="card">
+<input id="vacinaNome" placeholder="Vacina">
+<input type="date" id="dataVacina">
+<button onclick="addVacina()">Adicionar</button>
+<div id="listaVacinas"></div>
+</div>
+</div>
+
+<!-- HISTORICO -->
+<div id="historico" class="hidden">
+<div class="card">
+<textarea id="obs"></textarea>
+<button onclick="addHistorico()">Salvar</button>
+<div id="listaHistorico"></div>
+</div>
+</div>
+
+</div>
+
+<nav>
+<button onclick="trocar('home')">🏠</button>
+<button onclick="trocar('pet')">🐶</button>
+<button onclick="trocar('vacinas')">💉</button>
+<button onclick="trocar('historico')">📋</button>
+</nav>
+
+<script>
+
+// DADOS
+let pet = JSON.parse(localStorage.getItem("pet")) || {};
+let vacinas = JSON.parse(localStorage.getItem("vacinas")) || [];
+let historico = JSON.parse(localStorage.getItem("historico")) || [];
+
+// TROCAR TELA
+function trocar(tela){
+    document.querySelectorAll(".container > div").forEach(e => e.classList.add("hidden"));
+    document.getElementById(tela).classList.remove("hidden");
+}
+
+// SALVAR PET
+function salvarPet(){
+    pet = {
+        nome: nome.value,
+        tipo: tipo.value,
+        raca: raca.value
+    };
+    localStorage.setItem("pet", JSON.stringify(pet));
+    alert("Pet salvo!");
+    atualizarHome();
+}
+
+// VACINAS
+function addVacina(){
+    vacinas.push({
+        nome: vacinaNome.value,
+        data: dataVacina.value
+    });
+    localStorage.setItem("vacinas", JSON.stringify(vacinas));
+    vacinaNome.value="";
+    dataVacina.value="";
+    renderVacinas();
+}
+
+// LISTA VACINAS
+function renderVacinas(){
+    listaVacinas.innerHTML="";
+    vacinas.forEach((v,i)=>{
+        listaVacinas.innerHTML+=`
+        <div class="card">
+        ${v.nome} - ${v.data}
+        <button onclick="removerVacina(${i})">Remover</button>
+        </div>`;
+    });
+}
+
+// REMOVER VACINA
+function removerVacina(i){
+    vacinas.splice(i,1);
+    localStorage.setItem("vacinas", JSON.stringify(vacinas));
+    renderVacinas();
+}
+
+// HISTORICO
+function addHistorico(){
+    historico.push(obs.value);
+    localStorage.setItem("historico", JSON.stringify(historico));
+    obs.value="";
+    renderHistorico();
+}
+
+// LISTA HISTORICO
+function renderHistorico(){
+    listaHistorico.innerHTML="";
+    historico.forEach(h=>{
+        listaHistorico.innerHTML+=`<div class="card">${h}</div>`;
+    });
+}
+
+// HOME
+function atualizarHome(){
+    resumo.innerHTML = pet.nome ? `
+    <b>${pet.nome}</b><br>${pet.tipo} - ${pet.raca}
+    ` : "Nenhum pet cadastrado";
+
+    alertas.innerHTML = vacinas.length ? 
+    "Vacinas cadastradas: "+vacinas.length :
+    "Nenhuma vacina";
+}
+
+// INIT
+function init(){
+    atualizarHome();
+    renderVacinas();
+    renderHistorico();
+}
+
+init();
+
+</script>
+
+</body>
+</html>
